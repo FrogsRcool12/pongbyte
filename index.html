@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Neon Pong — a fast arcade Pong game for one or two players. First to seven wins.">
+  <meta name="theme-color" content="#05070e">
+  <title>Pongbyte — Neon Pong Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070f1c'/%3E%3Crect x='5' y='8' width='4' height='11' rx='2' fill='%2339f2ff'/%3E%3Crect x='23' y='13' width='4' height='11' rx='2' fill='%23ff4ca3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb cyan"></div>
+    <div class="bg-orb pink"></div>
+    <div class="bg-orb violet"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#" id="brandLink" aria-label="Pongbyte home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="4" width="3" height="9" rx="1.5" fill="#3df4ff"/>
+            <rect x="19" y="11" width="3" height="9" rx="1.5" fill="#ff4ca3"/>
+            <circle cx="12" cy="12" r="2.4" fill="#ffffff"/>
+          </svg>
+        </span>
+        <span class="brand-name">PONGBYTE</span>
+      </a>
+      <div class="top-actions">
+        <span class="top-chip"><span class="chip-dot"></span>Free play</span>
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Mute sound" title="Mute sound (M)">
+          <span class="sound-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9.5v5h3.4l4.6 3.8V5.7L7.4 9.5H4Z"/>
+              <path class="sound-on" d="M15.5 9a4.4 4.4 0 0 1 0 6"/>
+              <path class="sound-on" d="M18.2 6.6a8 8 0 0 1 0 10.8"/>
+              <path class="sound-off" d="m16 9.5 5 5m0-5-5 5"/>
+            </svg>
+          </span>
+          <span class="sound-label" id="soundLabel">Sound on</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="gameTitle">
+        <div class="hero-title">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>Arcade nights <span class="slash">/</span> Vol. 01</p>
+          <h1 id="gameTitle">NEON <span class="accent">PONG</span></h1>
+        </div>
+        <p class="hero-copy">Fast hands. Sharp angles.<br><strong>First to seven takes the match.</strong></p>
+      </section>
+
+      <section class="stage" id="stage" data-state="menu" aria-label="Pong game">
+        <div class="hud">
+          <div class="hud-side left">
+            <span class="side-badge cyan" id="leftBadge">P1</span>
+            <div class="side-meta">
+              <span class="side-name" id="leftName">YOU</span>
+              <span class="side-hint" id="leftHint">W/S or ↑/↓</span>
+            </div>
+          </div>
+          <div class="hud-center">
+            <div class="score" aria-live="polite" aria-atomic="true">
+              <span class="score-num" id="scoreLeft">0</span>
+              <span class="score-sep" aria-hidden="true">:</span>
+              <span class="score-num" id="scoreRight">0</span>
+            </div>
+            <span class="race">First to 7</span>
+          </div>
+          <div class="hud-side right">
+            <div class="side-meta">
+              <span class="side-name" id="rightName">CPU</span>
+              <span class="side-hint" id="rightHint">NORMAL</span>
+            </div>
+            <span class="side-badge pink" id="rightBadge">CPU</span>
+          </div>
+        </div>
+
+        <div class="screen-shell">
+          <div class="screen">
+            <canvas id="game" width="1000" height="600" role="img" aria-label="Pong court. Move your paddle with the keys or by dragging on the court."></canvas>
+            <div class="scanlines" aria-hidden="true"></div>
+            <button class="pause-fab" id="pauseBtn" type="button" aria-label="Pause game" title="Pause (P)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="3" y="2" width="3.6" height="12" rx="1.2"/>
+                <rect x="9.4" y="2" width="3.6" height="12" rx="1.2"/>
+              </svg>
+            </button>
+            <div class="touch-hint" id="touchHint" aria-hidden="true">Drag on the court to move</div>
+          </div>
+
+          <div class="overlay is-active" id="overlay" data-screen="menu">
+            <div class="overlay-card menu-card" data-panel="menu">
+              <p class="panel-kicker">Select your match</p>
+              <h2 class="panel-title">Ready to rally?</h2>
+
+              <div class="field">
+                <span class="field-label" id="modeLabel">Players</span>
+                <div class="segmented" role="group" aria-labelledby="modeLabel">
+                  <button class="seg-btn is-active" type="button" data-mode="1p" aria-pressed="true">1 Player</button>
+                  <button class="seg-btn" type="button" data-mode="2p" aria-pressed="false">2 Players</button>
+                </div>
+              </div>
+
+              <div class="field" id="difficultyField">
+                <span class="field-label" id="difficultyLabel">CPU difficulty</span>
+                <div class="segmented three" role="group" aria-labelledby="difficultyLabel">
+                  <button class="seg-btn" type="button" data-difficulty="easy" aria-pressed="false">Easy</button>
+                  <button class="seg-btn is-active" type="button" data-difficulty="normal" aria-pressed="true">Normal</button>
+                  <button class="seg-btn" type="button" data-difficulty="hard" aria-pressed="false">Hard</button>
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-start" id="startBtn" type="button">
+                <span>Start match</span>
+                <span class="btn-key" aria-hidden="true">ENTER</span>
+              </button>
+              <p class="panel-note">First to 7 points. The ball gets faster with every return.</p>
+            </div>
+
+            <div class="overlay-card pause-card" data-panel="pause" hidden>
+              <p class="panel-kicker">Match on hold</p>
+              <h2 class="panel-title">Paused</h2>
+              <p class="panel-copy">Take a breath. The rally will wait.</p>
+              <div class="panel-actions">
+                <button class="btn btn-primary" id="resumeBtn" type="button">
+                  <span>Resume</span>
+                  <span class="btn-key" aria-hidden="true">P</span>
+                </button>
+                <div class="panel-actions-row">
+                  <button class="btn btn-secondary" id="restartBtn" type="button">Restart</button>
+                  <button class="btn btn-ghost" id="quitBtn" type="button">Main menu</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay-card result-card" data-panel="result" data-winner="left" hidden>
+              <p class="panel-kicker" id="resultKicker">Match complete</p>
+              <h2 class="panel-title result-title" id="resultTitle">YOU WIN</h2>
+              <p class="panel-copy" id="resultCopy">Seven points, perfectly played.</p>
+              <div class="result-score" aria-label="Final score">
+                <span class="result-num cyan" id="finalLeft">0</span>
+                <span class="result-sep" aria-hidden="true">:</span>
+                <span class="result-num pink" id="finalRight">0</span>
+              </div>
+              <div class="panel-actions">
+                <button class="btn btn-primary" id="againBtn" type="button">
+                  <span>Play again</span>
+                  <span class="btn-key" aria-hidden="true">ENTER</span>
+                </button>
+                <button class="btn btn-ghost" id="changeModeBtn" type="button">Change mode</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-strip" aria-label="Controls">
+          <span class="control-item keyboard-tip">
+            <span class="key-group"><kbd class="key">W</kbd><kbd class="key">S</kbd></span>
+            <span class="sep">/</span>
+            <span class="key-group"><kbd class="key">↑</kbd><kbd class="key">↓</kbd></span>
+            Move
+          </span>
+          <span class="control-item keyboard-tip"><kbd class="key">P</kbd> Pause</span>
+          <span class="control-item keyboard-tip"><kbd class="key">M</kbd> Sound</span>
+          <span class="control-item keyboard-tip"><kbd class="key">Enter</kbd> Start</span>
+          <span class="control-item touch-tip">Drag on the court to move your paddle</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Pongbyte</span>
+      <span>No coins needed. Ever.</span>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
