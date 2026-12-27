@@ -1,0 +1,9 @@
+{
+  "name": "pongbyte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Neon Pong arcade — a one or two player Pong game for the browser.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
